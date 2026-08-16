@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfterMe — Product Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,680&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0F1E1B;
+    --bg-elev: #17302A;
+    --bg-elev-2: #1E3B33;
+    --ink: #F4EFE3;
+    --ink-dim: #A9BBB2;
+    --ink-faint: #78897F;
+    --gold: #C9A24B;
+    --gold-soft: rgba(201,162,75,0.14);
+    --coral: #E2725B;
+    --coral-soft: rgba(226,114,91,0.14);
+    --teal-bright: #5FBFA0;
+    --teal-soft: rgba(95,191,160,0.14);
+    --line: rgba(244,239,227,0.09);
+    --line-strong: rgba(244,239,227,0.16);
+    --radius: 14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display:flex;
+    min-height:100vh;
+  }
+  ::selection{ background: var(--gold-soft); color: var(--ink); }
+
+  h1,h2,h3,.display{
+    font-family: 'Fraunces', serif;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+  }
+  .mono{ font-family: 'IBM Plex Mono', monospace; }
+
+  a{ color: inherit; }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width: 248px;
+    min-width: 248px;
+    background: linear-gradient(180deg, #123028 0%, #0D211D 100%);
+    border-right: 1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    padding: 28px 18px;
+    position: sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding: 0 6px 26px 6px;
+  }
+  .brand svg{ flex-shrink:0; }
+  .brand-name{
+    font-family:'Fraunces', serif;
+    font-size:20px;
+    font-weight:600;
+    letter-spacing: -0.01em;
+  }
+  .brand-tag{
+    font-size:10.5px;
+    color: var(--ink-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  nav{ display:flex; flex-direction:column; gap:2px; margin-top: 6px;}
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-dim);
+    cursor:pointer;
+    border: 1px solid transparent;
+    transition: background .15s ease, color .15s ease;
+    user-select:none;
+  }
+  .nav-item svg{ opacity:.75; flex-shrink:0; }
+  .nav-item:hover{ background: rgba(244,239,227,0.04); color: var(--ink); }
+  .nav-item.active{
+    background: var(--bg-elev-2);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .nav-item.active svg{ opacity:1; }
+  .nav-badge{
+    margin-left:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    background: var(--coral-soft);
+    color: var(--coral);
+    padding: 1px 6px;
+    border-radius: 20px;
+  }
+
+  .sidebar-footer{
+    margin-top:auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .avatar{
+    width:32px; height:32px; border-radius:50%;
+    background: var(--gold-soft);
+    color: var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:600; font-size:13px;
+    flex-shrink:0;
+  }
+  .sidebar-footer .who{ font-size:13px; font-weight:600; }
+  .sidebar-footer .role{ font-size:11.5px; color:var(--ink-faint); }
+
+  /* ---------- Main ---------- */
+  main{
+    flex:1;
+    min-width:0;
+    padding: 34px 44px 60px 44px;
+  }
+  .screen{ display:none; animation: fade .35s ease; }
+  .screen.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .topbar{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    margin-bottom: 30px;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .topbar h1{ font-size: 27px; }
+  .topbar .sub{ color: var(--ink-dim); font-size:14px; margin-top:6px; max-width:520px; line-height:1.5;}
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border:1px solid var(--line-strong);
+    background: var(--bg-elev);
+    color: var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .btn:hover{ background: var(--bg-elev-2); }
+  .btn:active{ transform: scale(.98); }
+  .btn.primary{
+    background: var(--gold);
+    color: #1B1508;
+    border-color: var(--gold);
+  }
+  .btn.primary:hover{ background: #d8ae56; }
+
+  /* ---------- Cards / stat grid ---------- */
+  .stat-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card{
+    background: var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .stat-card .label{
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 10px;
+  }
+  .stat-card .value{
+    font-family:'Fraunces', serif;
+    font-size: 30px;
+    font-weight: 560;
+  }
+  .stat-card .value.gold{ color: var(--gold); }
+  .stat-card .value.coral{ color: var(--coral); }
+  .stat-card .delta{ font-size:12px; color: var(--teal-bright); margin-top:6px; }
+
+  .two-col{
+    display:grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    align-items:start;
+  }
+  .panel{
+    background: var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .panel-head h3{ font-size:15.5px; font-weight:600; font-family:'Inter',sans-serif; }
+  .panel-head .link{ font-size:12.5px; color: var(--gold); cursor:pointer; font-weight:600; }
+
+  /* mini map preview */
+  .mini-map{ width:100%; height:190px; }
+
+  .activity-row{
+    display:flex;
+    gap:12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .activity-row:last-child{ border-bottom:none; padding-bottom:0; }
+  .dot{ width:7px; height:7px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+  .activity-row .txt .when{ color: var(--ink-faint); font-size:11.5px; margin-top:2px; font-family:'IBM Plex Mono',monospace; }
+
+  .mini-task{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding: 12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .mini-task:last-child{ border-bottom:none; padding-bottom:0;}
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-weight:500;
+    white-space:nowrap;
+    letter-spacing:.02em;
+  }
+  .tag.critical{ background: var(--coral-soft); color: var(--coral); }
+  .tag.soon{ background: var(--gold-soft); color: var(--gold); }
+  .tag.later{ background: var(--teal-soft); color: var(--teal-bright); }
+  .mini-task .t-title{ font-size:13.5px; font-weight:600; margin-bottom:3px; }
+  .mini-task .t-sub{ font-size:12px; color: var(--ink-dim); }
+
+  /* ---------- Digital Map screen ---------- */
+  .map-layout{
+    display:grid;
+    grid-template-columns: 1fr 300px;
+    gap: 18px;
+  }
+  .map-canvas{
+    background: var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px;
+    min-height: 520px;
+    position:relative;
+    overflow:hidden;
+  }
+  .map-legend{
+    display:flex;
+    gap:18px;
+    padding: 14px 18px 4px 18px;
+    flex-wrap:wrap;
+  }
+  .legend-item{ display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink-dim); }
+  .legend-dot{ width:9px; height:9px; border-radius:50%; }
+
+  .detail-card{
+    background: var(--bg-elev);
+    border:1px solid var(--line-strong);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .detail-card .kicker{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:.06em;
+    color: var(--gold); font-weight:600; margin-bottom:6px;
+  }
+  .detail-card h3{ font-size:18px; margin-bottom: 14px; font-family:'Fraunces',serif; font-weight:560; }
+  .kv{ display:flex; justify-content:space-between; padding: 8px 0; border-bottom:1px solid var(--line); font-size:12.5px; }
+  .kv:last-of-type{ border-bottom:none; }
+  .kv .k{ color: var(--ink-faint); }
+  .kv .v{ font-family:'IBM Plex Mono', monospace; text-align:right; }
+  .linked-chip{
+    display:inline-block;
+    font-size:11.5px;
+    background: var(--bg-elev-2);
+    border:1px solid var(--line);
+    padding:4px 9px;
+    border-radius:20px;
+    margin: 10px 6px 0 0;
+  }
+
+  /* ---------- Action plan ---------- */
+  .plan-list{ display:flex; flex-direction:column; gap:12px; }
+  .plan-row{
+    display:grid;
+    grid-template-columns: 90px 1fr 160px 130px;
+    align-items:center;
+    gap: 16px;
+    background: var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .plan-row .p-title{ font-size:14.5px; font-weight:600; margin-bottom:4px; }
+  .plan-row .p-sub{ font-size:12.5px; color: var(--ink-dim); }
+  .plan-row .p-who{ font-size:12.5px; }
+  .plan-row .p-who .name{ font-weight:600; }
+  .plan-row .p-who .rel{ color: var(--ink-faint); font-size:11.5px; }
+  .plan-row .p-due{ font-family:'IBM Plex Mono', monospace; font-size:12px; text-align:right; color: var(--ink-dim); }
+  .badge-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    font-weight:500;
+    padding: 5px 10px;
+    border-radius: 20px;
+    text-align:center;
+    letter-spacing:.02em;
+  }
+  .badge-pill.critical{ background: var(--coral-soft); color: var(--coral); border:1px solid rgba(226,114,91,0.35);}
+  .badge-pill.soon{ background: var(--gold-soft); color: var(--gold); border:1px solid rgba(201,162,75,0.35);}
+  .badge-pill.later{ background: var(--teal-soft); color: var(--teal-bright); border:1px solid rgba(95,191,160,0.35);}
+
+  /* ---------- Trusted circle ---------- */
+  .circle-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .person-card{
+    background: var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .person-top{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .person-avatar{
+    width:42px; height:42px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:600; font-size:15px;
+  }
+  .person-name{ font-size:15px; font-weight:600; }
+  .person-rel{ font-size:12px; color:var(--ink-faint); }
+  .access-pill{
+    display:inline-block;
+    font-size: 10.5px;
+    font-family:'IBM Plex Mono', monospace;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .access-pill.full{ background: var(--teal-soft); color: var(--teal-bright); }
+  .access-pill.limited{ background: var(--gold-soft); color: var(--gold); }
+  .person-card .handles{ font-size:12.5px; color: var(--ink-dim); line-height:1.6; }
+  .person-card .handles b{ color: var(--ink); font-weight:600; }
+
+  .invite-card{
+    border: 1.5px dashed var(--line-strong);
+    border-radius: var(--radius);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    padding: 20px;
+    color: var(--ink-faint);
+    cursor:pointer;
+    min-height: 168px;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .invite-card:hover{ border-color: var(--gold); color: var(--gold); }
+
+  /* ---------- Vault ---------- */
+  .vault-table{ width:100%; border-collapse: collapse; }
+  .vault-table thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color: var(--ink-faint);
+    font-weight:600;
+    padding: 0 16px 12px 16px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .vault-table tbody tr{ border-bottom: 1px solid var(--line); }
+  .vault-table tbody tr:last-child{ border-bottom:none; }
+  .vault-table td{ padding: 14px 16px; font-size:13px; vertical-align:middle; }
+  .file-name{ display:flex; align-items:center; gap:10px; font-weight:600; }
+  .file-icon{
+    width:30px; height:30px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .status-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    padding: 3px 9px;
+    border-radius:20px;
+  }
+  .status-pill.extracted{ background: var(--teal-soft); color:var(--teal-bright); }
+  .status-pill.processing{ background: var(--gold-soft); color:var(--gold); }
+  .vault-table .muted{ color: var(--ink-faint); font-family:'IBM Plex Mono', monospace; font-size:12px; }
+
+  @media (max-width: 1180px){
+    .stat-grid{ grid-template-columns: repeat(2,1fr); }
+    .two-col{ grid-template-columns: 1fr; }
+    .map-layout{ grid-template-columns: 1fr; }
+    .circle-grid{ grid-template-columns: repeat(2,1fr); }
+    .plan-row{ grid-template-columns: 74px 1fr; row-gap:8px; }
+    .plan-row .p-who, .plan-row .p-due{ grid-column: 2; text-align:left; }
+  }
+  @media (max-width: 760px){
+    body{ flex-direction:column; }
+    .sidebar{ width:100%; height:auto; position:relative; flex-direction:row; align-items:center; padding:14px 16px; }
+    .brand{ padding:0; margin-right:auto; }
+    nav{ flex-direction:row; overflow-x:auto; }
+    .sidebar-footer{ display:none; }
+    main{ padding: 24px 18px 48px 18px; }
+    .stat-grid{ grid-template-columns: 1fr 1fr; }
+    .circle-grid{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="13.5" stroke="#C9A24B" stroke-width="1.4"/>
+        <path d="M15 5 C 10 11, 10 19, 15 25 C 20 19, 20 11, 15 5 Z" stroke="#5FBFA0" stroke-width="1.3" fill="none"/>
+        <circle cx="15" cy="15" r="2.1" fill="#C9A24B"/>
+      </svg>
+      <div>
+        <div class="brand-name">AfterMe</div>
+        <div class="brand-tag">Digital continuity</div>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-item active" data-screen="dashboard">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8.5 8 3l6 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M3.5 7.5V13.5h9V7.5" stroke="currentColor" stroke-width="1.4"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" data-screen="map">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="4" cy="4" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="4" cy="12" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M6 4.6 10 7.4M6 11.4 10 8.6" stroke="currentColor" stroke-width="1.2"/></svg>
+        Digital Map
+      </div>
+      <div class="nav-item" data-screen="plan">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="2.5" width="10" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Action Plan
+        <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-item" data-screen="circle">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5.5" r="2.2" stroke="currentColor" stroke-width="1.3"/><circle cx="11.5" cy="7" r="1.8" stroke="currentColor" stroke-width="1.3"/><path d="M2.3 13c.4-2.4 2-3.6 3.7-3.6s3.3 1.2 3.7 3.6M9.6 12.6c.3-1.7 1.4-2.6 2.6-2.6.9 0 1.7.5 2.2 1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Trusted Circle
+      </div>
+      <div class="nav-item" data-screen="vault">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M8 6.4V5M8 11v-1.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        Vault
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="avatar">A</div>
+      <div>
+        <div class="who">Asha Rao</div>
+        <div class="role">Account owner</div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="screen active" id="dashboard">
+      <div class="topbar">
+        <div>
+          <h1>Good afternoon, Asha.</h1>
+          <div class="sub">Here's where things stand across your digital life — mapped, monitored, and ready to hand off if it's ever needed.</div>
+        </div>
+        <button class="btn primary">+ Add an account</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="label">Accounts mapped</div>
+          <div class="value">18</div>
+          <div class="delta">+3 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Upcoming deadlines</div>
+          <div class="value coral">3</div>
+          <div class="delta" style="color:var(--coral)">1 due within 2 weeks</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Trusted circle</div>
+          <div class="value">2</div>
+          <div class="delta" style="color:var(--ink-faint)">people with access</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Documents secured</div>
+          <div class="value gold">24</div>
+          <div class="delta" style="color:var(--ink-faint)">across 6 categories</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Your digital map</h3>
+            <span class="link" onclick="showScreen('map')">Open full map →</span>
+          </div>
+          <svg class="mini-map" viewBox="0 0 560 190">
+            <path d="M40 40 C 160 40, 200 90, 270 95" stroke="#2A4A43" stroke-width="1.6" fill="none"/>
+            <path d="M40 95 C 160 95, 200 95, 270 95" stroke="#2A4A43" stroke-width="1.6" fill="none"/>
+            <path d="M40 150 C 160 150, 200 100, 270 95" stroke="#2A4A43" stroke-width="1.6" fill="none"/>
+            <path d="M270 95 C 340 95, 340 95, 410 95" stroke="#C9A24B" stroke-width="1.8" fill="none"/>
+            <path d="M410 95 C 460 95, 460 95, 510 95" stroke="#C9A24B" stroke-width="1.8" fill="none"/>
+
+            <g>
+              <circle cx="40" cy="40" r="20" fill="#1E3B33" stroke="#5FBFA0" stroke-width="1.3"/>
+              <text x="40" y="44" text-anchor="middle" font-size="9" fill="#F4EFE3" font-family="Inter">Insurance</text>
+            </g>
+            <g>
+              <circle cx="40" cy="95" r="20" fill="#1E3B33" stroke="#5FBFA0" stroke-width="1.3"/>
+              <text x="40" y="99" text-anchor="middle" font-size="8.3" fill="#F4EFE3" font-family="Inter">Subscription</text>
+            </g>
+            <g>
+              <circle cx="40" cy="150" r="20" fill="#1E3B33" stroke="#5FBFA0" stroke-width="1.3"/>
+              <text x="40" y="154" text-anchor="middle" font-size="8.8" fill="#F4EFE3" font-family="Inter">Drive</text>
+            </g>
+
+            <circle cx="270" cy="95" r="30" fill="#17302A" stroke="#C9A24B" stroke-width="2"/>
+            <text x="270" y="91" text-anchor="middle" font-size="9" fill="#F4EFE3" font-family="Fraunces">Dependency</text>
+            <text x="270" y="102" text-anchor="middle" font-size="9" fill="#F4EFE3" font-family="Fraunces">Graph</text>
+
+            <circle cx="410" cy="95" r="22" fill="#1E3B33" stroke="#C9A24B" stroke-width="1.3"/>
+            <text x="410" y="99" text-anchor="middle" font-size="8.3" fill="#F4EFE3" font-family="Inter">Action Plan</text>
+
+            <circle cx="510" cy="95" r="22" fill="#1E3B33" stroke="#C9A24B" stroke-width="1.3"/>
+            <text x="510" y="99" text-anchor="middle" font-size="8.3" fill="#F4EFE3" font-family="Inter">Trusted</text>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Next up</h3>
+            <span class="link" onclick="showScreen('plan')">View plan →</span>
+          </div>
+          <div class="mini-task">
+            <span class="tag critical">Critical</span>
+            <div>
+              <div class="t-title">Renew auto insurance policy</div>
+              <div class="t-sub">Lapses in 12 days</div>
+            </div>
+          </div>
+          <div class="mini-task">
+            <span class="tag soon">Soon</span>
+            <div>
+              <div class="t-title">Update brokerage beneficiary</div>
+              <div class="t-sub">Due in 5 weeks</div>
+            </div>
+          </div>
+          <div class="mini-task">
+            <span class="tag later">Later</span>
+            <div>
+              <div class="t-title">Archive old subscription receipts</div>
+              <div class="t-sub">Due in 10 weeks</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:18px;">
+        <div class="panel-head"><h3>Recent activity</h3></div>
+        <div class="activity-row">
+          <div class="dot" style="background:var(--coral)"></div>
+          <div class="txt">
+            Insurance policy renewal detected on <b>HDFC Auto Cover</b>
+            <div class="when">Today, 9:14 AM</div>
+          </div>
+        </div>
+        <div class="activity-row">
+          <div class="dot" style="background:var(--teal-bright)"></div>
+          <div class="txt">
+            Added <b>Meera Nair</b> to your trusted circle with full access
+            <div class="when">Yesterday, 6:02 PM</div>
+          </div>
+        </div>
+        <div class="activity-row">
+          <div class="dot" style="background:var(--gold)"></div>
+          <div class="txt">
+            3 new documents extracted from <b>Google Drive</b>
+            <div class="when">Oct 12, 11:47 AM</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DIGITAL MAP ================= -->
+    <section class="screen" id="map">
+      <div class="topbar">
+        <div>
+          <h1>Digital Map</h1>
+          <div class="sub">Every account, document, and subscription — and how they depend on one another.</div>
+        </div>
+        <button class="btn">Rescan connections</button>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-canvas">
+          <div class="map-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#5FBFA0"></span>Source asset</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#C9A24B"></span>Dependency link</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#E2725B"></span>Needs attention</div>
+          </div>
+          <svg viewBox="0 0 900 470" width="100%" height="470">
+            <!-- roots / threads -->
+            <path d="M170 90 C 320 90, 340 150, 430 175" stroke="#2A4A43" stroke-width="1.8" fill="none"/>
+            <path d="M170 175 C 320 175, 340 175, 430 175" stroke="#2A4A43" stroke-width="1.8" fill="none"/>
+            <path d="M170 260 C 320 260, 340 200, 430 175" stroke="#2A4A43" stroke-width="1.8" fill="none"/>
+
+            <path d="M170 350 C 320 350, 340 280, 430 220" stroke="#E2725B" stroke-width="1.8" fill="none" stroke-dasharray="4 3"/>
+
+            <path d="M560 175 C 610 175, 610 175, 660 175" stroke="#C9A24B" stroke-width="2" fill="none"/>
+            <path d="M660 175 C 700 175, 700 175, 740 175" stroke="#C9A24B" stroke-width="2" fill="none"/>
+
+            <!-- source nodes -->
+            <g>
+              <circle cx="120" cy="90" r="46" fill="#1E3B33" stroke="#5FBFA0" stroke-width="1.5"/>
+              <text x="120" y="86" text-anchor="middle" font-size="12.5" fill="#F4EFE3" font-family="Inter" font-weight="600">Insurance</text>
+              <text x="120" y="101" text-anchor="middle" font-size="9.5" fill="#A9BBB2" font-family="IBM Plex Mono">HDFC Auto</text>
+            </g>
+            <g>
+              <circle cx="120" cy="175" r="46" fill="#1E3B33" stroke="#5FBFA0" stroke-width="1.5"/>
+              <text x="120" y="171" text-anchor="middle" font-size="11.5" fill="#F4EFE3" font-family="Inter" font-weight="600">Streaming</text>
+              <text x="120" y="186" text-anchor="middle" font-size="9.5" fill="#A9BBB2" font-family="IBM Plex Mono">Subscription</text>
+            </g>
+            <g>
+              <circle cx="120" cy="260" r="46" fill="#1E3B33" stroke="#5FBFA0" stroke-width="1.5"/>
+              <text x="120" y="256" text-anchor="middle" font-size="12.5" fill="#F4EFE3" font-family="Inter" font-weight="600">Google Drive</text>
+              <text x="120" y="271" text-anchor="middle" font-size="9.5" fill="#A9BBB2" font-family="IBM Plex Mono">Documents</text>
+            </g>
+            <g>
+              <circle cx="120" cy="350" r="46" fill="#1E3B33" stroke="#E2725B" stroke-width="1.6"/>
+              <text x="120" y="346" text-anchor="middle" font-size="12.5" fill="#F4EFE3" font-family="Inter" font-weight="600">Property Deed</text>
+              <text x="120" y="361" text-anchor="middle" font-size="9.5" fill="#E2725B" font-family="IBM Plex Mono">Unverified</text>
+            </g>
+
+            <!-- hub -->
+            <circle cx="495" cy="175" r="65" fill="#17302A" stroke="#C9A24B" stroke-width="2.2"/>
+            <text x="495" y="168" text-anchor="middle" font-size="13.5" fill="#F4EFE3" font-family="Fraunces" font-weight="600">Dependency</text>
+            <text x="495" y="187" text-anchor="middle" font-size="13.5" fill="#F4EFE3" font-family="Fraunces" font-weight="600">Graph</text>
+
+            <!-- downstream -->
+            <g>
+              <circle cx="700" cy="175" r="40" fill="#1E3B33" stroke="#C9A24B" stroke-width="1.5"/>
+              <text x="700" y="171" text-anchor="middle" font-size="11" fill="#F4EFE3" font-family="Inter" font-weight="600">Action</text>
+              <text x="700" y="184" text-anchor="middle" font-size="11" fill="#F4EFE3" font-family="Inter" font-weight="600">Plan</text>
+            </g>
+            <g>
+              <circle cx="820" cy="175" r="40" fill="#1E3B33" stroke="#C9A24B" stroke-width="1.5"/>
+              <text x="820" y="171" text-anchor="middle" font-size="10.5" fill="#F4EFE3" font-family="Inter" font-weight="600">Trusted</text>
+              <text x="820" y="184" text-anchor="middle" font-size="10.5" fill="#F4EFE3" font-family="Inter" font-weight="600">Circle</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="detail-card">
+          <div class="kicker">Selected node</div>
+          <h3>Insurance — HDFC Auto Cover</h3>
+          <div class="kv"><span class="k">Policy number</span><span class="v">AC-88214-IN</span></div>
+          <div class="kv"><span class="k">Renewal date</span><span class="v">Nov 28, 2026</span></div>
+          <div class="kv"><span class="k">Premium</span><span class="v">₹14,200 / yr</span></div>
+          <div class="kv"><span class="k">Extracted from</span><span class="v">Policy_2025.pdf</span></div>
+          <div style="margin-top:14px; font-size:11.5px; color:var(--ink-faint);">Linked downstream</div>
+          <div>
+            <span class="linked-chip">Payment Card •• 4471</span>
+            <span class="linked-chip">HDFC Bank Account</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ACTION PLAN ================= -->
+    <section class="screen" id="plan">
+      <div class="topbar">
+        <div>
+          <h1>Prioritized Action Plan</h1>
+          <div class="sub">What needs to happen, in order — generated from deadlines and dependencies across your map.</div>
+        </div>
+        <button class="btn">Export as checklist</button>
+      </div>
+
+      <div class="plan-list">
+        <div class="plan-row">
+          <span class="badge-pill critical">Critical</span>
+          <div>
+            <div class="p-title">Renew auto insurance policy</div>
+            <div class="p-sub">Lapses in 12 days — linked to payment card ending 4471</div>
+          </div>
+          <div class="p-who"><div class="name">Meera Nair</div><div class="rel">Spouse · Full access</div></div>
+          <div class="p-due">Due Nov 28</div>
+        </div>
+
+        <div class="plan-row">
+          <span class="badge-pill soon">Soon</span>
+          <div>
+            <div class="p-title">Update beneficiary on brokerage account</div>
+            <div class="p-sub">No beneficiary currently on file</div>
+          </div>
+          <div class="p-who"><div class="name">Asha Rao</div><div class="rel">You</div></div>
+          <div class="p-due">Due Dec 15</div>
+        </div>
+
+        <div class="plan-row">
+          <span class="badge-pill soon">Soon</span>
+          <div>
+            <div class="p-title">Verify property deed document</div>
+            <div class="p-sub">Scan quality too low for AI extraction — re-upload needed</div>
+          </div>
+          <div class="p-who"><div class="name">Asha Rao</div><div class="rel">You</div></div>
+          <div class="p-due">Due Dec 20</div>
+        </div>
+
+        <div class="plan-row">
+          <span class="badge-pill later">Later</span>
+          <div>
+            <div class="p-title">Cancel unused streaming subscription</div>
+            <div class="p-sub">No activity detected in 4 months</div>
+          </div>
+          <div class="p-who"><div class="name">Rohan Iyer</div><div class="rel">Sibling · Limited access</div></div>
+          <div class="p-due">Due Jan 10</div>
+        </div>
+
+        <div class="plan-row">
+          <span class="badge-pill later">Later</span>
+          <div>
+            <div class="p-title">Archive old subscription receipts</div>
+            <div class="p-sub">12 documents ready to move to long-term storage</div>
+          </div>
+          <div class="p-who"><div class="name">Rohan Iyer</div><div class="rel">Sibling · Limited access</div></div>
+          <div class="p-due">Due Jan 24</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRUSTED CIRCLE ================= -->
+    <section class="screen" id="circle">
+      <div class="topbar">
+        <div>
+          <h1>Trusted Circle</h1>
+          <div class="sub">The people who can see and act on your digital map, and exactly how much they can see.</div>
+        </div>
+        <button class="btn primary">+ Invite someone</button>
+      </div>
+
+      <div class="circle-grid">
+        <div class="person-card">
+          <div class="person-top">
+            <div class="person-avatar" style="background:var(--teal-soft); color:var(--teal-bright);">M</div>
+            <div>
+              <div class="person-name">Meera Nair</div>
+              <div class="person-rel">Spouse</div>
+            </div>
+          </div>
+          <span class="access-pill full">Full access</span>
+          <div class="handles">Handles <b>Banking</b>, <b>Insurance</b>, and <b>Property</b>. Notified immediately for critical items.</div>
+        </div>
+
+        <div class="person-card">
+          <div class="person-top">
+            <div class="person-avatar" style="background:var(--gold-soft); color:var(--gold);">R</div>
+            <div>
+              <div class="person-name">Rohan Iyer</div>
+              <div class="person-rel">Sibling</div>
+            </div>
+          </div>
+          <span class="access-pill limited">Limited access</span>
+          <div class="handles">Handles <b>Digital documents</b> and <b>Subscriptions</b> only. No access to banking or insurance.</div>
+        </div>
+
+        <div class="invite-card">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9.5" stroke="currentColor" stroke-width="1.3"/><path d="M11 7v8M7 11h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <div style="font-size:13px; font-weight:600;">Invite a trusted contact</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VAULT ================= -->
+    <section class="screen" id="vault">
+      <div class="topbar">
+        <div>
+          <h1>Vault</h1>
+          <div class="sub">Every document you've added, and what AfterMe has understood from it so far.</div>
+        </div>
+        <button class="btn primary">+ Upload document</button>
+      </div>
+
+      <div class="panel" style="padding:8px 4px;">
+        <table class="vault-table">
+          <thead>
+            <tr>
+              <th style="padding-left:16px;">Document</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Added</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="file-name"><span class="file-icon" style="background:var(--teal-soft); color:var(--teal-bright);">🛡️</span>HDFC_Auto_Policy.pdf</div></td>
+              <td class="muted">Insurance</td>
+              <td><span class="status-pill extracted">Extracted</span></td>
+              <td class="muted">Oct 2, 2026</td>
+            </tr>
+            <tr>
+              <td><div class="file-name"><span class="file-icon" style="background:var(--gold-soft); color:var(--gold);">🏠</span>Property_Deed_Scan.pdf</div></td>
+              <td class="muted">Property</td>
+              <td><span class="status-pill processing">Needs re-scan</span></td>
+              <td class="muted">Sep 14, 2026</td>
+            </tr>
+            <tr>
+              <td><div class="file-name"><span class="file-icon" style="background:var(--teal-soft); color:var(--teal-bright);">🎬</span>Netflix_Receipt.pdf</div></td>
+              <td class="muted">Subscription</td>
+              <td><span class="status-pill extracted">Extracted</span></td>
+              <td class="muted">Oct 20, 2026</td>
+            </tr>
+            <tr>
+              <td><div class="file-name"><span class="file-icon" style="background:var(--gold-soft); color:var(--gold);">🏦</span>Bank_Statement_Sept.pdf</div></td>
+              <td class="muted">Banking</td>
+              <td><span class="status-pill processing">Processing</span></td>
+              <td class="muted">Oct 30, 2026</td>
+            </tr>
+            <tr>
+              <td><div class="file-name"><span class="file-icon" style="background:var(--teal-soft); color:var(--teal-bright);">📁</span>Drive_Backup_Index.csv</div></td>
+              <td class="muted">Documents</td>
+              <td><span class="status-pill extracted">Extracted</span></td>
+              <td class="muted">Oct 12, 2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+  const navItems = document.querySelectorAll('.nav-item');
+  function showScreen(name){
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === name));
+    navItems.forEach(n => n.classList.toggle('active', n.dataset.screen === name));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  navItems.forEach(item => item.addEventListener('click', () => showScreen(item.dataset.screen)));
+</script>
+
+</body>
+</html>
